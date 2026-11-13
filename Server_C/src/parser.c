@@ -2,7 +2,8 @@
 
 ParserResult parserRequest(char* requestBuffer, size_t buffer_size, int flag)
 {
-    if (flag == 1) /* debug */
+    /* debug */
+    if (flag == 1)
     {
         printf("----------------------------\n");
         printf("[PARSER DEBUG]: bytes recieved - %zu\n", buffer_size);
@@ -15,6 +16,32 @@ ParserResult parserRequest(char* requestBuffer, size_t buffer_size, int flag)
     }
 
     /* Parse */
+    char* tok = strtok(requestBuffer, " \r\n\r\n");
+    char subtok;
+    ParserResult result;
+    char* path;
+    int i;
+
+    /* Get basics info on HTTP request */
+    if (strcmp(tok, "GET") == 0)
+    {
+        result.method = GET;
+    }
+    else if (strcmp(tok, "POST") == 0)
+    {
+        result.method = POST;
+    }
+    else
+        result.method = UNKNOWN;
+
+    tok = strtok(NULL, " \r\n\r\n");
+    result.path = (char*)tok;
+
+    tok = strtok(NULL, " \r\n\r\n");
+    result.httpVersion = (char*)tok;
+
+    printf("Path: %s\n",result.path);
+    printf("HttpVersion: %s\n", result.httpVersion);
 }
 
 void printHexDump(const unsigned char *buffer, size_t size)
