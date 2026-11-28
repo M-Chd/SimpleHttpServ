@@ -1,9 +1,5 @@
-#ifndef PARSER_H
-#define PARSER_H
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
+#ifndef PARSERHTTP_H
+#define PARSERHTTP_H
 
 #include "common.h"
 
@@ -19,7 +15,6 @@ typedef struct parser_result
     char*     path;
     char*     httpVersion;
     Method    method;
-    char      requestContent[];    
 }ParserResult;
 
 

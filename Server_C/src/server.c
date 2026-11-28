@@ -69,7 +69,7 @@ SocketInfo init()
 	return sockInfo;
 }
 
-SocketInfo recieve(SocketInfo* sockInfo)
+int recieve(SocketInfo* sockInfo)
 {
 	char recvBuff[BUFFER_SIZE];
 	int result, sendResult;
@@ -84,7 +84,7 @@ SocketInfo recieve(SocketInfo* sockInfo)
 		printf("accept failed: %d\n", WSAGetLastError());
 		closesocket(sockInfo->serverSocket);
 		WSACleanup();
-		return *sockInfo;
+		return -1;
 	}
 	sockInfo->clientSocket = clientSocket;
 
@@ -103,9 +103,9 @@ SocketInfo recieve(SocketInfo* sockInfo)
 				closesocket(sockInfo->clientSocket);
 				WSACleanup();
 				sockInfo->clientSocket = INVALID_SOCKET;
-				return *sockInfo;
+				return -1;
 			}
-			printf("Bytes sent: %d\n", sendResult);
+			printf("Bytes sent by request: %d\n", sendResult);
 			printf("----------Data recieved--------------\n");
 			fwrite(recvBuff, 1, result, stdout);
 			printf("-------------------------------------\n");
@@ -123,11 +123,11 @@ SocketInfo recieve(SocketInfo* sockInfo)
 			closesocket(sockInfo->clientSocket);
 			WSACleanup();
 			sockInfo->clientSocket = INVALID_SOCKET;
-			return *sockInfo;
+			return -1;
 		}
 	} while (result > 0);
 
-	return *sockInfo;
+	return 0;
 }
 
 void shutdownServer(SocketInfo* sockInfo)

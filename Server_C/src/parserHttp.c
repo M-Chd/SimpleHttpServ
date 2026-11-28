@@ -1,4 +1,4 @@
-#include "parser.h"
+#include "parserHttp.h"
 
 ParserResult parserRequest(char* requestBuffer, size_t buffer_size, int flag)
 {
@@ -17,10 +17,7 @@ ParserResult parserRequest(char* requestBuffer, size_t buffer_size, int flag)
 
     /* Parse */
     char* tok = strtok(requestBuffer, " \r\n\r\n");
-    char subtok;
     ParserResult result;
-    char* path;
-    int i;
 
     /* Get basics info on HTTP request */
     if (strcmp(tok, "GET") == 0)
@@ -42,6 +39,8 @@ ParserResult parserRequest(char* requestBuffer, size_t buffer_size, int flag)
 
     printf("Path: %s\n",result.path);
     printf("HttpVersion: %s\n", result.httpVersion);
+
+    return result;
 }
 
 void printHexDump(const unsigned char *buffer, size_t size)

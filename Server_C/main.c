@@ -1,5 +1,6 @@
 #include "server.h"
-#include "parser.h"
+#include "parserHttp.h"
+#include "file.h"
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
@@ -27,13 +28,23 @@ int main(int argc, char** argv)
     }
 
     SocketInfo result = init();
+    ParserResult parserResult;
+    parserResult.path = NULL;
+    parserResult.httpVersion = NULL;
+    parserResult.method = UNKNOWN;
 
     if (!result.isInitClear)
         return EXIT_FAILURE;
 
-    recieve(&result);
+    if (recieve(&result) < 0)
+    {
+        printf("Recieve failed...\n");
+        return EXIT_FAILURE;
+    }
 
-    parserRequest(result.readBuffer,result.bytesRecieved, flag);
+    parserResult = parserRequest(result.readBuffer,result.bytesRecieved, flag);
+
+    openFileFromRequest(parserResult.path);
 
     shutdownServer(&result);
 

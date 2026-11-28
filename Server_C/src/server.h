@@ -1,10 +1,6 @@
 #ifndef SERVER_H
 #define SERVER_H
 
-#include <stdint.h>
-#include <stdio.h>
-#include <stdbool.h>
-
 #include "common.h"
 
 #ifdef _WIN32 
@@ -33,7 +29,7 @@ typedef struct socket_info
 #define DEFAULT_PORT "8080"
 
 SocketInfo 	init();
-SocketInfo 	recieve(SocketInfo*);
+int 		recieve(SocketInfo*);
 void 		shutdownServer(SocketInfo*);
 
 #endif /* SERVER_H */
