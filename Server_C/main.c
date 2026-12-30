@@ -44,9 +44,16 @@ int main(int argc, char** argv)
 
     parserResult = parserRequest(result.readBuffer,result.bytesRecieved, flag);
 
-    openFileFromRequest(parserResult.path);
+    FileResponse response = openFileFromRequest(parserResult.path);
+    char* content = readFile(&response);
+    HttpResponse http_result = buildHttpResponse( &response, content );
+    int sendstatus = sendResponse(result.clientSocket, &http_result);
 
+    freeHttpResponse(&http_result);
     shutdownServer(&result);
+
+    if (sendstatus != 0)
+        return EXIT_FAILURE;
 
     return EXIT_SUCCESS;
 }

@@ -2,8 +2,9 @@
 #define SERVER_H
 
 #include "common.h"
+#include "file.h"
 
-#ifdef _WIN32 
+#ifdef _WIN32
 
 #include <WinSock2.h>
 #include <WS2tcpip.h>
@@ -31,5 +32,7 @@ typedef struct socket_info
 SocketInfo 	init();
 int 		recieve(SocketInfo*);
 void 		shutdownServer(SocketInfo*);
+int			sendResponse(SOCKET client,HttpResponse*);
+int 		sendAll(SOCKET, const char*, size_t);
 
 #endif /* SERVER_H */

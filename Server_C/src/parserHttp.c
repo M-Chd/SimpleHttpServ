@@ -9,7 +9,7 @@ ParserResult parserRequest(char* requestBuffer, size_t buffer_size, int flag)
         printf("[PARSER DEBUG]: bytes recieved - %zu\n", buffer_size);
         printf("---\n");
 
-        printHexDump(requestBuffer, buffer_size);
+        printHexDump((const unsigned char*)requestBuffer, buffer_size);
 
         printf("\n");
         printf("----------------------------\n");

@@ -9,7 +9,7 @@ SocketInfo init()
 
 	WSADATA wsaData;
 	int iResult;
-	struct addrinfo* result = NULL, *ptr = NULL, hints;
+	struct addrinfo* result = NULL, hints;
 
 	iResult = WSAStartup(MAKEWORD(2,2), &wsaData);
 	if (iResult != 0)
@@ -71,9 +71,7 @@ SocketInfo init()
 
 int recieve(SocketInfo* sockInfo)
 {
-	char recvBuff[BUFFER_SIZE];
-	int result, sendResult;
-	int recvBuffLen = BUFFER_SIZE;
+	int result;
 
 	SOCKET clientSocket;
 	clientSocket = INVALID_SOCKET;
@@ -90,42 +88,19 @@ int recieve(SocketInfo* sockInfo)
 
 	closesocket(sockInfo->serverSocket);
 
-	do {
-		result = recv(sockInfo->clientSocket, recvBuff, recvBuffLen, 0);
-		if (result > 0)
-		{
-			printf("Bytes received: %d\n", result);
-
-			sendResult = send(sockInfo->clientSocket, recvBuff, result, 0);
-			if (sendResult == SOCKET_ERROR)
-			{
-				printf("send failed: %d\n", WSAGetLastError());
-				closesocket(sockInfo->clientSocket);
-				WSACleanup();
-				sockInfo->clientSocket = INVALID_SOCKET;
-				return -1;
-			}
-			printf("Bytes sent by request: %d\n", sendResult);
-			printf("----------Data recieved--------------\n");
-			fwrite(recvBuff, 1, result, stdout);
-			printf("-------------------------------------\n");
-			
-			sockInfo->bufferSize = sizeof(recvBuff);
-			sockInfo->bytesRecieved = sendResult;
-			memcpy(sockInfo->readBuffer, recvBuff, sizeof(sockInfo->readBuffer));
-
-		} else if (result == 0)
-		{
-			printf("Connection closing... \n");
-		} else
-		{
-			printf("recv failed: %d\n", WSAGetLastError());
-			closesocket(sockInfo->clientSocket);
-			WSACleanup();
-			sockInfo->clientSocket = INVALID_SOCKET;
-			return -1;
-		}
-	} while (result > 0);
+	size_t total = 0;
+	while (total < BUFFER_SIZE - 1)
+	{
+        result = recv(sockInfo->clientSocket, sockInfo->readBuffer + total,
+                      (int)(BUFFER_SIZE - 1 - total), 0);
+        if (result <= 0)
+            return -1;
+        total += result;
+        sockInfo->readBuffer[total] = '\0';
+        if (strstr(sockInfo->readBuffer, "\r\n\r\n"))
+            break;
+	}
+	sockInfo->bytesRecieved = total;
 
 	return 0;
 }
@@ -133,12 +108,12 @@ int recieve(SocketInfo* sockInfo)
 void shutdownServer(SocketInfo* sockInfo)
 {
 	int result;
-	
+
 	result = shutdown(sockInfo->clientSocket, SD_SEND);
 	if (result == SOCKET_ERROR)
 	{
 		printf("shutdown failed: %d\n", WSAGetLastError());
-		closesocket(sockInfo->clientSocket);
+		sockInfo->clientSocket = INVALID_SOCKET;
 		sockInfo->serverSocket = INVALID_SOCKET;
 		WSACleanup();
 		return;
@@ -146,4 +121,52 @@ void shutdownServer(SocketInfo* sockInfo)
 
 	closesocket(sockInfo->clientSocket);
 	WSACleanup();
+}
+
+int sendAll(SOCKET socket, const char* buffer, size_t size)
+{
+	size_t totalSent = 0;
+
+	while (totalSent < size)
+	{
+		int result = send(
+			socket,
+			buffer + totalSent,
+			(int)(size - totalSent),
+			0
+		);
+
+		if (result == SOCKET_ERROR)
+		{
+			printf("[ERROR] send failed: %d\n", WSAGetLastError());
+			return -1;
+		}
+
+		if (result == 0)
+			return -1;
+
+		totalSent += result;
+	}
+
+	return 0;
+}
+
+int sendResponse(SOCKET socket, HttpResponse *response)
+{
+	if (!response || !response->headerBuffer)
+		return -1;
+
+	if (sendAll(socket, response->headerBuffer, response->headerSize) != 0)
+		return -1;
+
+	if (response->bodySize > 0)
+	{
+		if (!response->body)
+			return -1;
+
+		if (sendAll(socket, response->body, response->bodySize) != 0)
+			return -1;
+	}
+
+	return 0;
 }
