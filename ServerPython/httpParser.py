@@ -4,7 +4,7 @@ class HTTP_Parser:
 
     def __init__(self):
         self.body = ""
-        self.code = 0
+        self.code: int
 
     def ParseHttpRequest(this,request: bytes):
         '''
@@ -20,7 +20,10 @@ class HTTP_Parser:
         print(f"[DEBUG] path: {data[1]}")
 
         if data[0] == 'GET':
-            if data[1] == '/test400':
+            if data[1] == "..":
+                this.body = file.openFile("/templates/404.html")
+                this.code = 404
+            elif data[1] == '/test400':
                 this.body = file.openFile("/templates/400.html")
                 this.code = 400
             elif data[1] == '/':
@@ -37,28 +40,34 @@ class HTTP_Parser:
                 else:
                     this.body = file.openFile("/templates/404.html")
                     this.code = 404
+        else:
+            print("Other methods are not yet implemented")
+            return
 
     def createHeaders(this):
 
-        response = ""
+            response = ""
+            body = this.body or ""
 
-        match this.code:
-            case 200:
-                response += u.HTTP_CODE_200
-            case 400:
-                response += u.HTTP_CODE_400
-            case 404:
-                response += u.HTTP_CODE_404
+            match this.code:
+                case 200:
+                    response += u.HTTP_CODE_200
+                case 400:
+                    response += u.HTTP_CODE_400
+                case 404:
+                    response += u.HTTP_CODE_404
+                case 501:
+                    response += u.HTTP_CODE_501
 
-        response += u.CRLF
-        response += f"Content-Type: text/html; charset=utf-8{u.CRLF}"
-        response += f"Content-Length: {len(this.body.encode('utf-8'))}{u.CRLF}"
-        response += f"Connection: close{u.CRLF}"
-        response += u.END_HEADERS
-        response += this.body
+            response += u.CRLF
+            response += f"Content-Type: text/html; charset=utf-8{u.CRLF}"
+            response += f"Content-Length: {len(body.encode('utf-8'))}{u.CRLF}"
+            response += f"Connection: close{u.CRLF}"
+            response += u.CRLF
+            response += body
 
-        return response.encode("utf-8")
-        
+            return response.encode("utf-8")
+
 class File:
     def openFile(self, path):
         try:
